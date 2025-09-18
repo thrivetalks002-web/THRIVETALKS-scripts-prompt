@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>️THRIVE TALKS Prompt Studio</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #0a0a0a;
+      color: #f5f5f5;
+      margin: 0;
+      padding: 20px;
+    }
+    h1 {
+      color: #ff4fd8;
+      text-align: center;
+      margin-bottom: 20px;
+      text-shadow: 0 0 10px #ff4fd8, 0 0 20px #a600ff;
+    }
+    h2 {
+      color: #24448b;
+      text-align: center;
+      margin-bottom: 20px;
+      text-shadow: 0 0 10px #24448b, 0 0 20px #54ade0;
+    }
+    .controls, .locks {
+      margin: 20px auto;
+      max-width: 950px;
+      padding: 15px;
+      background: #161616;
+      border-radius: 10px;
+    }
+    label { display: inline-block; margin: 8px 0; }
+    select, input[type="number"], input[type="checkbox"] {
+      padding: 5px; margin-left: 10px;
+    }
+    button {
+      margin: 8px 5px;
+      padding: 10px 16px;
+      font-size: 15px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      background: #ff4fd8; color: #fff;
+      transition: 0.2s;
+    }
+    button:hover { background: #e63fbe; }
+    .promptBox {
+      margin-top: 20px; background: #1a1a1a;
+      border-radius: 10px; padding: 20px;
+      max-width: 950px;
+    }
+    .prompt {
+      padding: 10px; margin-bottom: 10px;
+      background: #181818;
+      border-left: 4px solid #ff4fd8;
+      display: flex; justify-content: space-between;
+      align-items: center;
+    }
+    .promptText { flex: 1; margin-right: 10px; }
+    .copyBtn { background: #a600ff; font-size: 13px; padding: 6px 10px; }
+    .favBtn { background: #ffaa00; font-size: 13px; padding: 6px 10px; margin-left: 5px; }
+    .favorites {
+      margin-top: 30px; background: #222;
+      padding: 15px; border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+  <h1>🎙️ THRIVE TALKS Advanced Prompt Studio</h1>
+  <h2>️😎DONNIć SLY GEE</h2>
+
+  <div class="controls">
+    <label>Number of prompts:
+      <input type="number" id="count" value="5" min="1" max="20">
+    </label>
+    <label><input type="checkbox" id="preserveFace"> Preserve Uploaded Face, facial features and skin color</label>
+    <button onclick="generatePrompts()">Generate</button>
+    <button onclick="copyPrompts()">Copy All</button>
+    <button onclick="downloadPrompts()">Download .txt</button>
+    <button onclick="downloadCSV()">Download .csv</button>
+  </div>
+
+  <div class="locks">
+    <h3>Lock / Custom Options</h3>
+    <label>Age: <select id="lockAge"><option value="">Random</option></select></label>
+    <label>Gender: <select id="lockGender"><option value="">Random</option></select></label>
+    <label>Personality: <select id="lockPersonality"><option value="">Random</option></select></label>
+    <label>Profession: <select id="lockProfession"><option value="">Random</option></select></label>
+    <label>Location: <select id="lockLocation"><option value="">Random</option></select></label>
+    <label>Camera Angle: <select id="lockCamera"><option value="">Random</option></select></label>
+    <label>Lens (mm): <select id="lockLens"><option value="">Random</option></select></label>
+    <label>Expression: <select id="lockExpression"><option value="">Random</option></select></label>
+    <label>Time/Weather: <select id="lockTime"><option value="">Random</option></select></label>
+    <label>Background: <select id="lockBackground"><option value="">Random</option></select></label>
+    <label>Pose: <select id="lockPose"><option value="">Random</option></select></label>
+    <label>Gaze: <select id="lockGaze"><option value="">Random</option></select></label>
+    <label>Race/Ethnicity: <select id="lockRace"><option value="">Random</option></select></label>
+    <label>Dressing Style: <select id="lockDress"><option value="">Random</option></select></label>
+    <label>Accessories: <select id="lockAccessory"><option value="">Random</option></select></label>
+    <label>Clothing Texture: <select id="lockTexture"><option value="">Random</option></select></label>
+    <label>Resolution: <select id="lockResolution"><option value="">Random</option></select></label>
+    <label>Style Realism: <select id="lockRealism"><option value="">Random</option></select></label>
+    <label>Image Type: <select id="lockImageType"><option value="">Random</option></select></label>
+    <label>Lighting: <select id="lockLighting"><option value="">Random</option></select></label>
+    <label>Gadget/Prop: <select id="lockGadget"><option value="">Random</option></select></label>
+    <label>Ratio: <select id="lockRatio"><option value="">Random</option></select></label>
+  </div>
+
+  <div id="promptBox" class="promptBox"> Generate prompts and see them here!</div>
+
+  <div class="favorites">
+    <h3>⭐ Favorites</h3>
+    <div id="favList">No favorites yet.</div>
+  </div>
+
+  <script>
+    // New categories
+    const ages = ["Baby","Child","Teenager","Young Adult","Middle-aged","Elderly", "Infant", "Toddler", "Adolescent", "Senior"];
+    const genders = ["Male","Female","Androgynous"];
+    const personalities = ["Confident","Shy","Happy","Serious","Playful","Wise","Rebellious","Charismatic","Humble","Strict", "Introverted", "Extroverted", "Creative", "Analytical", "Brave", "Kind", "Mysterious", "Calm", "Energetic"];
+    const professions = [
+      "Monk","Pastor","Traditional Priest","Imam","Nun",
+      "Businessman","Businesswoman","Doctor","Teacher","Lawyer","Politician","Scientist","Pilot","Chef",
+      "Musician","Dancer","Actor","Artist","Writer","Photographer",
+      "Footballer","Athlete","Boxer","Martial Artist","Coach",
+      "Farmer","Student","Parent","Worker","Elder",
+      "Engineer", "Architect", "Journalist", "Veterinarian", "Firefighter", "Police Officer", "Soldier", "Librarian", "Gardener"
+    ];
+
+    // Existing categories
+    const locations = ["Podcast studio","Seminar stage","City street at night","Nature park at sunrise","Modern office","Classroom","Mountain peak","Meadow at sunset","Inside a taxi with strangers","Alone in a taxi","Crowded bus interior","Empty train carriage","Luxury yacht deck","Airplane cabin","Jet cockpit","Stadium stands full of fans","Football pitch","Presidential office","Ancient temple","Futuristic cityscape","Heavenly clouds","Fiery hell landscape","Beach at sunset","Outer space view", "Art gallery", "Museum", "Library", "Coffee shop", "Grocery store", "Train station", "Airport terminal", "Forest", "Desert", "Jungle", "Volcano", "Underwater city", "Space station", "Castle ruins", "Skyscraper rooftop"];
+    const cameraAngles = ["Close-up portrait","Medium shot","Wide shot","Low-angle shot","Over-the-shoulder shot","High-angle shot", "Full body shot", "Dutch angle", "Eye-level shot", "Macro shot"];
+    const lenses = ["18mm lens","24mm lens","35mm lens","50mm lens","85mm lens","135mm lens", "16mm fisheye lens", "70-200mm telephoto lens", "100mm macro lens"];
+    const expressions = ["Smiling warmly","Laughing loudly","Serious expression","Calm peaceful look","Surprised wide-eyed","Thoughtful reflective gaze","Passionate mid-speech","Energetic enthusiastic", "Smirking", "Crying", "Angry", "Fearful", "Confused", "Bored", "Flirting", "Proud", "Disappointed"];
+    const timesWeather = ["Morning sunlight","Golden hour sunset","Rainy evening","Foggy morning","Snowy night","Neon-lit night","Cloudy afternoon", "Midday sun", "Starry night", "Thunderstorm", "Hazy", "Windy day", "Blizzard", "Desert heat"];
+    const backgrounds = ["Neon THRIVE TALKS glowing blue", "Neon THRIVE TALKS glowing red", "Neon THRIVE TALKS glowing green", "Neon THRIVE TALKS glowing purple", "Neon THRIVE TALKS glowing golden", "Neon THRIVE TALKS glowing pink", "Neon THRIVE TALKS glowing cyan", "Neon THRIVE TALKS glowing magenta", "Neon THRIVE TALKS glowing orange", "Neon THRIVE TALKS glowing yellow", "Neon THRIVE TALKS glowing white"];
+    const poses = ["Standing with arms crossed","Sitting confidently","Hands in pockets","Leaning on a table","Gesturing with hands","Holding a microphone", "Running", "Jumping", "Lying down", "Kneeling", "Dancing", "Crouching", "Meditating", "Saluting", "Waving"];
+    const gazes = ["Always looking straight at the camera","Looking slightly to the side","Looking down thoughtfully","Eyes closed in peace", "Looking up to the sky", "Staring off into the distance", "Looking at a specific object", "Looking away from the viewer"];
+    const races = ["African","Indian","East Asian","Middle Eastern","European","Latino","Native American","Mixed heritage", "White", "Black", "Hispanic", "Asian", "Black American"];
+    const dresses = ["Traditional African attire","Western business suit","Casual streetwear","Traditional Indian kurta","Modern Asian fashion","Formal evening gown","Casual hoodie","Matching tracksuit (top & down same design)","Football jersey kit", "T-shirt and jeans", "Polo shirt and shorts", "Winter coat", "Puffer jacket", "Sweater", "Dress shirt and tie", "Leather jacket", "Bikini", "Swim trunks"];
+    const accessories = ["Wearing earrings", "Stylish hat", "Protective helmet", "Cowrie necklace", "Gold chains", "Sunglasses", "Scarf", "Belt", "Wristwatch", "Handbag", "Backpack", "Necklace", "Bracelet", "Rings", "Gloves", "Bow tie", "Cufflinks", "Fanny pack", "Headband", "Tie clip", "Pocket square", "Goggles", "Earpiece"];
+    const clothingTextures = [
+      "Kente fabric", "Aso Oke fabric", "Adire fabric", "Mudcloth", "Brocade", "Velvet", "Silk", "Linen", "Denim", "Leather", 
+      "Kente cloth with geometric patterns", "Adinkra printed fabric", "Bogolan mud cloth", "Wax print ankara fabric", 
+      "Dashiki cotton fabric", "Aso oke handwoven fabric", "Shweshwe printed cotton", "Kitenge vibrant patterns",
+      "Pure silk", "velvet", "cashmere", "satin", "brocade", "Various cotton weaves", "linen", "denim", "corduroy", 
+      "canvas", "Tartan plaid", "tweed", "batik", "ikat", "paisley", "indigo", "Performance fabrics", "neoprene", 
+      "microfiber", "Various leather finishes", "animal prints", "Spandex", "Nylon", "Polyester", "Wool", "Suede", "Fur", "Sequins", "Lace", "Tulle", "Ribbed knit", "Waffle knit"
+    ];
+    const resolutions = ["4K resolution","8K resolution","16K resolution","Ultra-HD cinematic quality", "Full HD (1920x1080)", "Quad HD (2560x1440)", "4K UHD (3840x2160)", "8K UHD (7680x4320)", "Megapixel quality"];
+    const realisms = ["Ultrarealistic","Photorealistic","Hyper-detailed","Stylized artistic", "Super-detailed", "Fantasy", "Surreal", "Abstract"];
+    const imageTypes = ["Real human photo","Cartoon illustration","3D render","Anime style","Oil painting","Watercolor art","Pixel art","Sketch drawing", "Line art", "Charcoal drawing", "CGI render", "Vector art", "Ink drawing", "Pop art", "Gouache", "Acrylic painting"];
+    const lightings = ["Cinematic lighting","Studio soft light","Natural daylight","Golden hour glow","Harsh shadows","Backlit silhouette","Moody low-key lighting","Bright high-key lighting", "Volumetric lighting", "Rim lighting", "Side lighting", "Overcast lighting", "Strobe light", "Candlelight", "Flickering neon light"];
+    const gadgets = [
+      "Holding a smartphone","Laptop open on table in front","Using a tablet","Holding a microphone","Reading from a paper",
+      "Headphones on","VR headset worn","Smartwatch visible", "Camera", "DJ mixer", "Guitar", "Paintbrush and palette",
+      "Book", "Coffee mug", "Sports equipment (e.g., football, basketball)", "Medical stethoscope", "Telescope", 
+      "Microscope", "Briefcase", "Walking stick", "Video game controller", "Drone", "Portable speaker", "E-reader", "Sketchpad", "Musical instrument (e.g., trumpet, violin)", "Skateboard", "Binoculars", "Umbrella", "Clipboard"
+    ];
+    const ratios = ["16:9", "4:3", "9:16", "21:9", "1:1"];
+
+    const sets = {ages,genders,personalities,professions,locations,cameraAngles,lenses,expressions,timesWeather,backgrounds,poses,gazes,races,dresses,accessories,clothingTextures,resolutions,realisms,imageTypes,lightings,gadgets,ratios};
+
+    let currentPrompts = [], favorites = [];
+
+    function populateLocks() {
+      const map = {
+        ages:"lockAge", genders:"lockGender", personalities:"lockPersonality", professions:"lockProfession",
+        locations:"lockLocation", cameraAngles:"lockCamera", lenses:"lockLens", expressions:"lockExpression",
+        timesWeather:"lockTime", backgrounds:"lockBackground", poses:"lockPose", gazes:"lockGaze", races:"lockRace",
+        dresses:"lockDress", accessories:"lockAccessory", clothingTextures:"lockTexture", resolutions:"lockResolution", realisms:"lockRealism",
+        imageTypes:"lockImageType", lightings:"lockLighting", gadgets:"lockGadget", ratios:"lockRatio"
+      };
+      Object.entries(sets).forEach(([key, arr]) => {
+        const select = document.getElementById(map[key]);
+        arr.forEach(opt => {
+          const option = document.createElement("option");
+          option.value = opt; option.textContent = opt;
+          select.appendChild(option);
+        });
+      });
+    }
+    populateLocks();
+
+    function randomItem(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+
+    function buildPrompt() {
+      const age = document.getElementById("lockAge").value || randomItem(ages);
+      const gender = document.getElementById("lockGender").value || randomItem(genders);
+      const personality = document.getElementById("lockPersonality").value || randomItem(personalities);
+      const profession = document.getElementById("lockProfession").value || randomItem(professions);
+      const loc = document.getElementById("lockLocation").value || randomItem(locations);
+      const cam = document.getElementById("lockCamera").value || randomItem(cameraAngles);
+      const lens = document.getElementById("lockLens").value || randomItem(lenses);
+      const exp = document.getElementById("lockExpression").value || randomItem(expressions);
+      const time = document.getElementById("lockTime").value || randomItem(timesWeather);
+      const bg = document.getElementById("lockBackground").value || randomItem(backgrounds);
+      const pose = document.getElementById("lockPose").value || randomItem(poses);
+      const gaze = document.getElementById("lockGaze").value || randomItem(gazes);
+      const dress = document.getElementById("lockDress").value || randomItem(dresses);
+      const accessory = document.getElementById("lockAccessory").value || randomItem(accessories);
+      const texture = document.getElementById("lockTexture").value || randomItem(clothingTextures);
+      const res = document.getElementById("lockResolution").value || randomItem(resolutions);
+      const realism = document.getElementById("lockRealism").value || randomItem(realisms);
+      const imgType = document.getElementById("lockImageType").value || randomItem(imageTypes);
+      const lighting = document.getElementById("lockLighting").value || randomItem(lightings);
+      const gadget = document.getElementById("lockGadget").value || randomItem(gadgets);
+      const ratio = document.getElementById("lockRatio").value || randomItem(ratios);
+      const preserveFace = document.getElementById("preserveFace").checked;
+      
+      let raceText = '';
+      if (!preserveFace) {
+        raceText = document.getElementById("lockRace").value || randomItem(races);
+      }
+
+      const promptParts = [
+        `A ${age} ${gender}`,
+        raceText ? `${raceText}` : null,
+        `with a ${personality} personality, working as a ${profession}, in ${dress}, made of ${texture}, ${accessory}, ${pose}, ${gaze}, ${exp}, ${gadget}.`,
+        preserveFace ? "Keep original face and facial features, skin color." : null,
+        `Shot in ${loc}, ${cam} with ${lens}.`,
+        `Scene set during ${time} with ${bg} in the background.`,
+        `Lighting is ${lighting}.`,
+        `Rendered in ${res}, ${realism}, ${imgType}.`,
+        `Aspect ratio ${ratio}.`
+      ].filter(Boolean); // Filters out any null or empty strings
+      
+      return promptParts.join(' ').replace(/\s+/g, ' ').trim();
+    }
+
+    function generatePrompts() {
+      const count = Math.min(Math.max(parseInt(document.getElementById("count").value),1),20);
+      currentPrompts = []; let output = "";
+      for (let i=1;i<=count;i++){ 
+        let prompt = buildPrompt();
+        currentPrompts.push(prompt);
+        output += `<div class="prompt"><div class="promptText"><strong>Prompt ${i}:</strong> ${prompt}</div>
+        <button class="copyBtn" onclick="copySingle(${i-1})">Copy</button>
+        <button class="favBtn" onclick="addFavorite(${i-1})">тнР</button></div>`;
+      }
+      document.getElementById("promptBox").innerHTML = output;
+    }
+
+    function copySingle(i){ navigator.clipboard.writeText(currentPrompts[i]).then(()=>alert(`Prompt ${i+1} copied!`)); }
+    function copyPrompts(){ if(!currentPrompts.length)return alert("Generate prompts first!"); navigator.clipboard.writeText(currentPrompts.join("\n\n")).then(()=>alert("All prompts copied!")); }
+    function downloadPrompts(){ if(!currentPrompts.length)return alert("Generate prompts first!"); const blob=new Blob([currentPrompts.join("\n\n")],{type:"text/plain"}); const link=document.createElement("a"); link.href=URL.createObjectURL(blob); link.download="thrive_talks_prompts.txt"; link.click(); }
+    function downloadCSV(){ if(!currentPrompts.length)return alert("Generate prompts first!"); const rows=currentPrompts.map((p,i)=>`"${i+1}","${p.replace(/"/g,'""')}"`).join("\n"); const csv="Index,Prompt\n"+rows; const blob=new Blob([csv],{type:"text/csv"}); const link=document.createElement("a"); link.href=URL.createObjectURL(blob); link.download="thrive_talks_prompts.csv"; link.click(); }
+    function addFavorite(i){ favorites.push(currentPrompts[i]); updateFavorites(); }
+    function updateFavorites(){ const list=favorites.map((f,i)=>`<div class="prompt"><div class="promptText"><strong>Fav ${i+1}:</strong> ${f}</div><button class="copyBtn" onclick="navigator.clipboard.writeText('${f.replace(/'/g,"\\'")}')">Copy</button></div>`).join(""); document.getElementById("favList").innerHTML=list||"No favorites yet."; }
+    document.addEventListener("keydown",e=>{ if(e.key==="Enter") generatePrompts(); });
+  </script>
+</body>
+</html>
